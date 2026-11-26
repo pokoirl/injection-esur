@@ -61,6 +61,8 @@ td.n{white-space:nowrap}
 .scroll{overflow-x:auto}
 #pill{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:5;background:var(--ink);color:var(--card);font:600 15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:12px 18px;border-radius:99px;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap}
 @media(min-width:900px){#pill{display:none}}
+#ver{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+#upd{background:var(--okbg);border:1px solid var(--ok);border-radius:12px;padding:12px 14px;margin-top:12px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}#upd button{min-height:36px;border:0;border-radius:8px;background:var(--ok);color:var(--card);font-weight:600;padding:0 12px;cursor:pointer}
 .nav{display:flex;gap:8px;overflow-x:auto;padding:4px 0 2px}
 .nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
@@ -69,6 +71,8 @@ td.n{white-space:nowrap}
 <div class="band top">
   <h1>Injection de contraste — scanner et IRM</h1>
   <p>Recommandations ESUR (Contrast Media Safety Committee, Guidelines 2026) et RCP des produits. Aide à la décision : ne remplace pas le jugement du radiologue.</p>
+  <span id="ver">Version 1.3 · 26/11/2026</span>
+  <div id="upd" class="hide" role="status"><div><b>Mis à jour : version 1.3</b><div class="small" id="updTxt"></div></div><button type="button" id="updOk">OK</button></div>
 </div>
 
 <div class="band grid" style="padding-top:0">
@@ -95,12 +99,23 @@ td.n{white-space:nowrap}
       <option value="IA2">Intra-artérielle, 2e passage rénal</option>
       <option value="IA1">Intra-artérielle, 1er passage rénal</option></select>
       <div class="small" style="margin-top:4px">1er passage : cœur gauche, aorte thoracique et sus-rénale, artères rénales. 2e passage : cœur droit, artère pulmonaire, carotide, sous-clavière, coronaires, mésentériques, artères sous-rénales.</div></div></div>
-    <div class="row hide" id="gadoBox"><div><label for="gado">Produit gadoliné</label><select id="gado">
-      <option value="dota">Ciclolux / Dotarem / Clariscan — gadotérate 0,5 mmol/mL</option>
-      <option value="gadovist">Gadovist — gadobutrol 1,0 mmol/mL</option>
-      <option value="prohance">ProHance — gadotéridol 0,5 mmol/mL</option>
-      <option value="lin">MultiHance / Primovist — linéaire</option>
-      <option value="high">Omniscan / Magnevist — linéaire</option></select></div></div>
+    <div class="checks" style="margin-bottom:12px">
+      <label><input type="checkbox" id="urg"> Examen urgent</label>
+      <label id="hepBox" class="hide"><input type="checkbox" id="hep"> IRM hépatique avec produit hépatospécifique</label>
+    </div>
+
+    <h2>Antécédent de réaction</h2>
+    <div class="row">
+      <div><label for="hr">Réaction antérieure</label><select id="hr">
+        <option value="0">Aucune</option>
+        <option value="IL">Immédiate légère</option>
+        <option value="IM">Immédiate modérée</option>
+        <option value="IS">Immédiate sévère</option>
+        <option value="RL">Retardée légère</option>
+        <option value="RM">Retardée modérée</option>
+        <option value="RS">Retardée sévère (atteinte cutanée grave)</option></select></div>
+      <div id="culBox" class="hide"><label for="cul">Produit en cause</label><select id="cul"></select></div>
+    </div>
 
     <h2>Contexte</h2>
     <div class="row"><div><label for="dial">Dialyse</label><select id="dial">
@@ -119,6 +134,11 @@ td.n{white-space:nowrap}
       <label><input type="checkbox" id="mg"> Myasthénie</label>
       <label><input type="checkbox" id="myel"> Myélome multiple</label>
     </div>
+
+    <details id="stock" style="margin-top:16px"><summary>Produits disponibles dans ce service</summary><div class="body">
+      <p class="small" style="margin-top:0">Décochez ce qui n'est pas en stock. Réglage gardé sur ce téléphone ; à refaire en changeant d'hôpital. Seuls les produits cochés sont proposés.</p>
+      <div id="stockList"></div>
+    </div></details>
   </form>
 
   <a id="pill" href="#resultat">Résultat ↓</a>
@@ -129,7 +149,7 @@ td.n{white-space:nowrap}
 </div>
 
 <div class="band" style="padding-top:0">
-  <nav class="nav" aria-label="Fiches"><a href="#ci">Contre-indications</a><a href="#allergie">Allergie</a><a href="#delais">Délais</a><a href="#grossesse">Grossesse</a><a href="#extra">Extravasation</a><a href="#patho">Pathologies</a><a href="#maroc">Produits au Maroc</a><a href="#sources">Sources</a></nav>
+  <nav class="nav" aria-label="Fiches"><a href="#ci">Contre-indications</a><a href="#allergie">Allergie</a><a href="#delais">Délais</a><a href="#grossesse">Grossesse</a><a href="#extra">Extravasation</a><a href="#patho">Pathologies</a><a href="#maroc">Produits au Maroc</a><a href="#versions-sources">Versions et sources</a></nav>
 
   <details id="ci" open><summary>Contre-indications et interdits</summary><div class="body">
     <table class="stack"><thead><tr><th>Situation</th><th>Règle</th><th>Source</th></tr></thead><tbody>
@@ -219,24 +239,27 @@ td.n{white-space:nowrap}
   </div></details>
 
   <details id="maroc"><summary>Produits au Maroc</summary><div class="body">
-    <table class="stack"><thead><tr><th>Produit</th><th>Molécule</th><th>Classe</th><th>Volume pour 0,1 mmol/kg</th></tr></thead><tbody>
-      <tr><td>Ciclolux*</td><td>Gadotérate</td><td><span class="tag t-ok">Macrocyclique, risque le plus bas (groupe II ACR)</span></td><td class="n">0,2 mL/kg</td></tr>
-      <tr><td>Dotarem, Clariscan</td><td>Gadotérate</td><td><span class="tag t-ok">Macrocyclique, risque le plus bas (groupe II ACR)</span></td><td class="n">0,2 mL/kg</td></tr>
-      <tr><td>Gadovist</td><td>Gadobutrol 1,0 mmol/mL</td><td><span class="tag t-ok">Macrocyclique, risque le plus bas (groupe II ACR)</span></td><td class="n">0,1 mL/kg</td></tr>
-      <tr><td>Magnevist</td><td>Gadopentétate</td><td><span class="tag t-stop">Linéaire, risque le plus élevé — AMM suspendue</span></td><td></td></tr>
-      <tr><td>Omnipaque</td><td>Iohexol</td><td><span class="tag t-ok">Iodé non ionique, basse osmolalité</span></td><td></td></tr>
-      <tr><td>Ultravist</td><td>Iopromide</td><td><span class="tag t-ok">Iodé non ionique, basse osmolalité</span></td><td></td></tr>
-      <tr><td>Visipaque</td><td>Iodixanol</td><td><span class="tag t-warn">Iodé dimère iso-osmolaire (plus de réactions retardées)</span></td><td></td></tr>
-      <tr><td>Gastrografine</td><td>—</td><td><span class="tag t-warn">Voie orale ou rectale uniquement</span></td><td></td></tr>
+    <table class="stack"><thead><tr><th>Produit</th><th>Molécule</th><th>Classe</th><th>Au Maroc</th></tr></thead><tbody>
+      <tr><td>Omnipaque</td><td>Iohexol</td><td><span class="tag t-ok">Iodé, basse osmolalité</span></td><td>Registre</td></tr>
+      <tr><td>Ultravist</td><td>Iopromide</td><td><span class="tag t-ok">Iodé, basse osmolalité</span></td><td>Registre</td></tr>
+      <tr><td>Visipaque</td><td>Iodixanol</td><td><span class="tag t-warn">Iodé dimère iso-osmolaire (plus de réactions retardées)</span></td><td>Registre</td></tr>
+      <tr><td>Xenetix, Iomeron</td><td>Iobitridol, ioméprol</td><td><span class="tag t-ok">Iodé, basse osmolalité</span></td><td>Non trouvé</td></tr>
+      <tr><td>Gastrografine</td><td>—</td><td><span class="tag t-warn">Voie orale ou rectale uniquement</span></td><td>Registre</td></tr>
+      <tr><td>Ciclolux, Dotarem, Clariscan</td><td>Gadotérate 0,5 mmol/mL</td><td><span class="tag t-ok">Macrocyclique, risque le plus bas</span></td><td>Registre (Ciclolux : hôpital)</td></tr>
+      <tr><td>Gadovist</td><td>Gadobutrol 1,0 mmol/mL</td><td><span class="tag t-ok">Macrocyclique, risque le plus bas</span></td><td>Registre</td></tr>
+      <tr><td>ProHance</td><td>Gadotéridol 0,5 mmol/mL</td><td><span class="tag t-ok">Macrocyclique, risque le plus bas</span></td><td>Non trouvé</td></tr>
+      <tr><td>MultiHance, Primovist</td><td>Gadobénate, gadoxétate</td><td><span class="tag t-warn">Linéaire, risque intermédiaire : hépatobiliaire uniquement</span></td><td>Non trouvé</td></tr>
+      <tr><td>Magnevist</td><td>Gadopentétate</td><td><span class="tag t-stop">Linéaire, risque le plus élevé</span></td><td>AMM suspendue</td></tr>
     </tbody></table>
-    <p class="small">Liste des produits de contraste enregistrés au Maroc (annuaire-gratuit.ma). *Ciclolux n'y figure pas (circuit hospitalier) ; c'est le gadotérate commercialisé en Europe sous le nom Cyclolux.</p>
+    <p class="small">« Registre » : liste publique des produits de contraste au Maroc (annuaire-gratuit.ma). « Non trouvé » : pas dans cette liste ; peut exister en circuit hospitalier, comme Ciclolux. Cochez-les dans « Produits disponibles dans ce service » si vous les avez.</p>
   </div></details>
 
-  <details id="sources"><summary>Sources</summary><div class="body">
+  <details id="versions-sources"><summary>Versions et sources</summary><div class="body">
     <ul><li>ESUR Contrast Media Safety Committee Guidelines 2026 (version PDF du 19/10/2026).</li>
     <li>RCP Cyclolux (gadotérate), AEMPS : dose 0,1 mmol/kg, DFG &lt; 30 → dose ≤ 0,1 mmol/kg et pas de nouvelle injection avant 7 jours ; voie intrathécale interdite.</li>
     <li>ACR/NKF 2020 : classification des gadolinés en groupes (Dotarem, Clariscan, Gadavist, ProHance = groupe II).</li>
     <li>Liste des produits de contraste au Maroc : annuaire-gratuit.ma.</li></ul>
+    <h3>Historique des versions</h3><table class="stack"><thead><tr><th>Version</th><th>Date</th><th>Changement</th></tr></thead><tbody><tr><td class="n">1.3</td><td class="n">26/11/2026</td><td>Plus de produit unique : l'app liste tous les produits utilisables en stock (réglage « Produits disponibles dans ce service »), avec volumes ; antécédent de réaction avec produit en cause ; IRM hépatique ; examen urgent.</td></tr><tr><td class="n">1.2</td><td class="n">26/11/2026</td><td>Noms de fichiers uniques (installation sur téléphone corrigée), numéro de version affiché.</td></tr><tr><td class="n">1.1</td><td class="n">26/11/2026</td><td>Myélome multiple : pas d'injection iodée (règle du service*).</td></tr><tr><td class="n">1.0</td><td class="n">26/11/2026</td><td>Première version, ESUR Guidelines 2026.</td></tr></tbody></table>
     <p class="small">DFG : CKD-EPI 2009 comme recommandé par l'ESUR (sans coefficient ethnique), Schwartz révisé avant 18 ans. Le DFG n'a pas de sens chez le dialysé.</p>
   </div></details>
 </div>
@@ -245,11 +268,37 @@ td.n{white-space:nowrap}
 {
 const $=id=>document.getElementById(id);
 const state={sexe:'H',type:'I'};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const fmt=(x,d=0)=>x.toLocaleString('fr-FR',{maximumFractionDigits:d,minimumFractionDigits:d});
 function seg(id,key){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state[key]=b.dataset.v;for(const x of el.children)x.setAttribute('aria-pressed',x===b?'true':'false');save();render()})}
 seg('sexe','sexe');seg('type','type');
 
+// Produits. ma: 'reg' = registre marocain, 'hop' = circuit hospitalier marocain, 'no' = non trouvé au Maroc
+const PR=[
+ {id:'omni',n:'Omnipaque',m:'iohexol',f:'I',k:'bo',ma:'reg'},
+ {id:'ultra',n:'Ultravist',m:'iopromide',f:'I',k:'bo',ma:'reg'},
+ {id:'visi',n:'Visipaque',m:'iodixanol',f:'I',k:'iso',ma:'reg'},
+ {id:'xen',n:'Xenetix',m:'iobitridol',f:'I',k:'bo',ma:'no'},
+ {id:'iom',n:'Iomeron',m:'ioméprol',f:'I',k:'bo',ma:'no'},
+ {id:'cic',n:'Ciclolux',m:'gadotérate',f:'G',k:'macro',c:0.5,ma:'hop'},
+ {id:'dot',n:'Dotarem',m:'gadotérate',f:'G',k:'macro',c:0.5,ma:'reg'},
+ {id:'cla',n:'Clariscan',m:'gadotérate',f:'G',k:'macro',c:0.5,ma:'reg'},
+ {id:'gdv',n:'Gadovist',m:'gadobutrol',f:'G',k:'macro',c:1.0,ma:'reg'},
+ {id:'pro',n:'ProHance',m:'gadotéridol',f:'G',k:'macro',c:0.5,ma:'no'},
+ {id:'mh',n:'MultiHance',m:'gadobénate',f:'G',k:'lin',ma:'no'},
+ {id:'pri',n:'Primovist',m:'gadoxétate',f:'G',k:'lin',ma:'no'}];
+const P=Object.fromEntries(PR.map(p=>[p.id,p]));
+const KL={bo:'basse osmolalité',iso:'iso-osmolaire (dimère)',macro:'macrocyclique',lin:'linéaire hépatospécifique'};
+const MAL={reg:'registre marocain',hop:'circuit hospitalier marocain',no:'non trouvé au registre marocain'};
+let stock=Object.fromEntries(PR.map(p=>[p.id,p.ma!=='no']));
+function drawStock(){
+  const grp=f=>PR.filter(p=>p.f===f).map(p=>`<label><input type="checkbox" data-s="${p.id}"${stock[p.id]?' checked':''}> ${p.n} <span class="small">— ${p.m}, ${KL[p.k]} · ${MAL[p.ma]}</span></label>`).join('');
+  $('stockList').innerHTML='<h3>Iodés</h3><div class="checks">'+grp('I')+'</div><h3>Gadolinés</h3><div class="checks">'+grp('G')+'</div><p class="small">Omniscan et Magnevist (risque de FNS le plus élevé, voie IV suspendue) ne sont jamais proposés.</p>';
+}
+function drawCul(){
+  const v=$('cul').value;
+  $('cul').innerHTML='<option value="?I">Iodé, produit inconnu</option><option value="?G">Gadoliné, produit inconnu</option>'+PR.map(p=>`<option value="${p.id}">${p.n} (${p.m})</option>`).join('');
+  if(v)$('cul').value=v;
+}
 function toUmol(v,u){return u==='umol'?v:u==='mgL'?v*8.84:v*88.4}
 function egfr(age,sexe,scr,taille){
   if(age<18){if(!taille)return null;return 36.5*taille/scr}
@@ -257,18 +306,26 @@ function egfr(age,sexe,scr,taille){
   return 141*Math.pow(scr/80,scr<=80?-0.411:-1.209)*Math.pow(0.993,age);
 }
 function stage(g){return g>=90?'G1':g>=60?'G2':g>=45?'G3a':g>=30?'G3b':g>=15?'G4':'G5'}
-const box=(cls,title,items)=>`<div class="v ${cls}"><strong>${title}</strong>${items&&items.length?'<ul>'+items.map(i=>'<li>'+i+'</li>').join('')+'</ul>':''}</div>`;
+const box=(cls,title,items)=>`<div class="v ${cls}"><strong>${title}</strong>${items&&items.length?'<ul>'+items.filter(Boolean).map(i=>'<li>'+i+'</li>').join('')+'</ul>':''}</div>`;
+// liste des produits utilisables, groupés par molécule, avec volume si poids
+function prodBox(list,title,poids,dose,extra){
+  if(!list.length)return box('stop','Aucun produit adapté en stock',['Aucun produit coché dans « Produits disponibles dans ce service » ne convient. Voir avec le service ou une autre modalité.'].concat(extra||[]));
+  const by={};for(const p of list)(by[p.m]=by[p.m]||[]).push(p);
+  const li=Object.entries(by).map(([m,ps])=>{const p=ps[0];let s='<b>'+ps.map(x=>x.n).join(', ')+'</b> ('+m+')';if(dose&&p.c&&poids>0)s+=` : <b>${fmt(poids*dose/p.c,1)} mL</b>`;return s});
+  const t=list.length===1?'Seul produit utilisable ici':title;
+  return box('ok',t,li.concat(dose&&poids>0&&list.some(p=>p.c)?[`Dose ${fmt(dose,dose<0.1?3:1)} mmol/kg × ${fmt(poids)} kg. Plus petite dose diagnostique.`]:dose&&!(poids>0)?['Entrer le poids pour les volumes.']:[]).concat(extra||[]));
+}
 
 function render(){
   const age=parseFloat($('age').value),cr=parseFloat($('cr').value),u=$('unit').value,poids=parseFloat($('poids').value),taille=parseFloat($('taille').value);
-  const myel=$('myel').checked,nocr=$('nocr').checked,dial=$('dial').value,ira=$('ira').checked,rea=$('rea').checked,metf=$('metf').checked,preg=$('preg').checked,lact=$('lact').checked,thyr=$('thyr').checked,pheo=$('pheo').checked,mg=$('mg').checked;
-  const I=state.type==='I',voie=$('voie').value,gado=$('gado').value;
+  const myel=$('myel').checked,nocr=$('nocr').checked,dial=$('dial').value,ira=$('ira').checked,rea=$('rea').checked,metf=$('metf').checked,preg=$('preg').checked,lact=$('lact').checked,thyr=$('thyr').checked,pheo=$('pheo').checked,mg=$('mg').checked,urg=$('urg').checked,hep=$('hep').checked,hr=$('hr').value,cul=$('cul').value;
+  const I=state.type==='I',F=state.type,voie=$('voie').value;
   $('tailleBox').classList.toggle('hide',!(age<18));
-  $('voieBox').classList.toggle('hide',!I);$('gadoBox').classList.toggle('hide',I);
+  $('voieBox').classList.toggle('hide',!I);$('hepBox').classList.toggle('hide',I);
+  $('culBox').classList.toggle('hide',hr==='0');
   const dialyse=dial!=='0';
   let g=null,scr=null;
   if(!nocr&&!dialyse&&cr>0&&age>=0){scr=toUmol(cr,u);g=egfr(age,state.sexe,scr,taille)}
-  // DFG
   let h='';
   if(dialyse)h='<div class="gfr"><b>Dialyse</b></div><div class="small">DFG non pertinent chez le dialysé.</div>';
   else if(nocr)h='<div class="gfr"><b>DFG ?</b></div><div class="small">Créatinine indisponible : appliquer les seuils à risque (ESUR).</div>';
@@ -278,10 +335,41 @@ function render(){
   const out=[];
   const cat=dial==='HD0'?'d0':(dialyse||nocr||(g!=null&&g<30))?'lt30':g==null?null:g<=60?'30':'gt60';
   const low=g!=null&&g<30;
+
+  // ---- allergie : produits exclus de la famille de l'examen ----
+  let blocked=false,excl=new Set(),allergyItems=[],allergyCls='warn',allergyTitle='';
+  const culF=hr==='0'?null:(cul==='?I'?'I':cul==='?G'?'G':P[cul]?P[cul].f:null);
+  if(hr!=='0'){
+    const known=P[cul]?P[cul]:null;
+    if(culF!==F){
+      allergyTitle='Réaction antérieure à un produit '+(culF==='I'?'iodé':'gadoliné');
+      allergyItems=['L\'examen utilise l\'autre famille : pas de règle ESUR spécifique. Rester vigilant, surveillance ≥ 30 min avec voie veineuse.'];
+      if(hr==='IM'||hr==='IS'||hr==='RM'||hr==='RS')allergyItems.push('Avis allergologique recommandé (réaction modérée ou sévère).');
+    }else if(hr==='RS'){
+      blocked=true;allergyCls='stop';allergyTitle='Ne pas injecter de produit '+(F==='I'?'iodé':'gadoliné');
+      allergyItems=['Réaction retardée sévère : éviter toute la famille, choisir une autre modalité, allergologue en urgence.'];
+    }else{
+      if(known)for(const p of PR)if(p.m===known.m)excl.add(p.id);
+      const exN=known?known.m+' : '+PR.filter(p=>p.m===known.m).map(p=>p.n).join(', '):'';
+      const sev=hr[1],imm=hr[0]==='I';
+      allergyTitle='Antécédent de réaction '+(imm?'immédiate':'retardée')+' '+({L:'légère',M:'modérée',S:'sévère'})[sev];
+      if(imm&&sev==='L')allergyItems=['Changer de produit '+(known?'(exclu : '+exN+')':'si le produit en cause est connu')+' ; allergologue optionnel.'];
+      if(imm&&sev==='M')allergyItems=urg?['Urgence : médecin formé à proximité ; changer de produit'+(known?' (exclu : '+exN+')':'')+'.']:['Programmé : <b>reporter</b> jusqu\'à l\'avis de l\'allergologue et suivre son choix de produit.'];
+      if(imm&&sev==='S')allergyItems=urg?['Urgence : équipe de réanimation à proximité ; changer de produit'+(known?' (exclu : '+exN+')':'')+'.','Prémédication possible : prednisolone 50 mg IV (ou méthylprednisolone 40 mg, dexaméthasone 8 mg, hydrocortisone 200 mg) + clémastine 2 mg IV (ou chlorphénamine 20 mg, diphénhydramine 50 mg, cétirizine 10 mg IV), ≥ 30 min avant.']:['Programmé : <b>reporter</b> jusqu\'à l\'avis de l\'allergologue ; équipe de réanimation à proximité le jour de l\'examen.'];
+      if(!imm){allergyItems=['Changer de produit'+(known?' (exclu : '+exN+')':' si le produit en cause est connu')+' ; consignes écrites au patient.',sev==='M'?'Allergologue : obligatoire.':'Allergologue : optionnel.'];if(F==='I'){excl.add('visi');allergyItems.push('Iso-osmolaire dimère (Visipaque) écarté : plus de réactions retardées.')}}
+      if(!known)allergyItems.push('Produit en cause inconnu : aucun produit ne peut être écarté de façon ciblée.');
+      allergyItems.push('Surveillance ≥ 30 min avec voie veineuse ; récidive → allergologue obligatoire.');
+      if(F==='G')allergyItems.push('Réactions croisées plus fréquentes entre macrocycliques.');
+    }
+  }
+  const avail=PR.filter(p=>p.f===F&&stock[p.id]&&!excl.has(p.id));
+
   if(I){
-    if(thyr)out.push(box('stop','Ne pas injecter d\'iodé',['Hyperthyroïdie manifeste (ESUR).']));
-    if(myel)out.push(box('stop','Ne pas injecter d\'iodé*',['Myélome multiple : règle du service (Cheikh Zaid).','*Plus strict que l\'ESUR, qui l\'autorise si fonction rénale normale, patient hydraté, produit basse ou iso-osmolaire ; hypercalcémie à corriger avec l\'hématologue.']));
-    // rein
+    let stopI=false;
+    if(thyr){stopI=true;out.push(box('stop','Ne pas injecter d\'iodé',['Hyperthyroïdie manifeste (ESUR).']))}
+    if(myel){stopI=true;out.push(box('stop','Ne pas injecter d\'iodé*',['Myélome multiple : règle du service (Cheikh Zaid).','*Plus strict que l\'ESUR, qui l\'autorise si fonction rénale normale, patient hydraté, produit basse ou iso-osmolaire ; hypercalcémie à corriger avec l\'hématologue.']))}
+    if(hr!=='0')out.push(box(allergyCls,allergyTitle,allergyItems));
+    if(blocked)stopI=true;
     let risk=false,why=[];
     if(ira){risk=true;why.push('IRA connue ou suspectée')}
     if(nocr&&!dialyse){risk=true;why.push('créatinine indisponible : protocole à risque')}
@@ -289,62 +377,56 @@ function render(){
       if((voie==='IA1'||rea)&&g<45){risk=true;why.push('DFG < 45 '+(voie==='IA1'?'avec injection IA 1er passage':'chez un patient de réanimation'))}
       else if(g<30){risk=true;why.push('DFG < 30 ('+(voie==='IV'?'IV':'IA 2e passage')+')')}
     }
-    if(dialyse){
-      out.push(box('ok','Dialyse et iodé',[dial==='DP'?'Dialyse péritonéale : pas d\'hémodialyse supplémentaire.':'Pas besoin de caler l\'injection sur la séance ; pas de séance supplémentaire.','Éviter la surcharge hydrique et osmotique.',dial==='HDr'?'Diurèse résiduelle : discuter le bénéfice-risque avec le médecin référent.':'']).replace('<li></li>',''));
-    }else if(risk){
-      const it=['Envisager une alternative sans iodé.'];
-      const w=poids>0?poids:null;
-      if(voie==='IA1')it.push('Hydratation : bicarbonate 1,4 % 3 mL/kg/h pendant 1 h avant'+(w?` (${fmt(3*w)} mL)`:'')+', puis 1 mL/kg/h pendant 4–6 h après'+(w?` (${fmt(w)} mL/h)`:'')+' ; ou NaCl 0,9 % 3–4 h avant et 4–6 h après.');
-      else it.push('Hydratation : bicarbonate 1,4 % 3 mL/kg/h pendant 1 h avant'+(w?` (${fmt(3*w)} mL)`:'')+' ; ou NaCl 0,9 % 1 mL/kg/h'+(w?` (${fmt(w)} mL/h)`:'')+' 3–4 h avant et 4–6 h après.');
-      if(g!=null&&g<15)it.push('DFG < 15 : hydratation à individualiser par le médecin référent (de même si insuffisance cardiaque NYHA 3–4).');
-      else it.push('Insuffisance cardiaque NYHA 3–4 : hydratation à individualiser.');
-      it.push('Hydratation orale seule : non recommandée. Aucune prophylaxie médicamenteuse efficace.');
-      it.push('DFG de contrôle à 48 h ; si IRA liée au contraste, suivi clinique ≥ 30 jours.');
-      out.push(box('warn','Risque rénal ('+why.join(' ; ')+')',it));
-    }else if(g!=null){
-      out.push(box('ok','Pas de facteur de risque rénal ESUR',['Pas d\'hydratation préventive spécifique.']));
+    if(!stopI){
+      out.push(prodBox(avail,'Produits utilisables ici (tous basse ou iso-osmolaires)',poids,0,[voie==='IA1'&&g!=null?`IA 1er passage (350 mgI/mL) : volume < 3 × DFG → <b>&lt; ${fmt(3*g)} mL</b> (ou grammes d'iode / DFG absolu < 1,1).`:null,'Dose minimale diagnostique.']));
+      if(dialyse){
+        out.push(box('ok','Dialyse et iodé',[dial==='DP'?'Dialyse péritonéale : pas d\'hémodialyse supplémentaire.':'Pas besoin de caler l\'injection sur la séance ; pas de séance supplémentaire.','Éviter la surcharge hydrique et osmotique.',dial==='HDr'?'Diurèse résiduelle : discuter le bénéfice-risque avec le médecin référent.':null]));
+      }else if(risk){
+        const w=poids>0?poids:null,it=['Envisager une alternative sans iodé.'];
+        if(voie==='IA1')it.push('Hydratation : bicarbonate 1,4 % 3 mL/kg/h pendant 1 h avant'+(w?` (${fmt(3*w)} mL)`:'')+', puis 1 mL/kg/h pendant 4–6 h après'+(w?` (${fmt(w)} mL/h)`:'')+' ; ou NaCl 0,9 % 3–4 h avant et 4–6 h après.');
+        else it.push('Hydratation : bicarbonate 1,4 % 3 mL/kg/h pendant 1 h avant'+(w?` (${fmt(3*w)} mL)`:'')+' ; ou NaCl 0,9 % 1 mL/kg/h'+(w?` (${fmt(w)} mL/h)`:'')+' 3–4 h avant et 4–6 h après.');
+        it.push(g!=null&&g<15?'DFG < 15 : hydratation à individualiser par le médecin référent (de même si insuffisance cardiaque NYHA 3–4).':'Insuffisance cardiaque NYHA 3–4 : hydratation à individualiser.');
+        it.push('Hydratation orale seule : non recommandée. Aucune prophylaxie médicamenteuse efficace.','DFG de contrôle à 48 h ; si IRA liée au contraste, suivi clinique ≥ 30 jours.');
+        out.push(box('warn','Risque rénal ('+why.join(' ; ')+')',it));
+      }else if(g!=null)out.push(box('ok','Pas de facteur de risque rénal ESUR',['Pas d\'hydratation préventive spécifique.',g<=60?'Injections multiples en 48–72 h = facteur de risque.':null]));
     }
-    const all=['Produit basse ou iso-osmolaire, dose minimale diagnostique.'];
-    if(voie==='IA1'&&g!=null)all.push(`IA 1er passage (350 mgI/mL) : volume < 3 × DFG → <b>&lt; ${fmt(3*g)} mL</b> (ou grammes d'iode / DFG absolu < 1,1).`);
-    if(!ira&&!nocr&&!dialyse&&g!=null&&g>=30)all.push('Injections multiples en 48–72 h = facteur de risque.');
-    out.push(box('ok','Toujours',all));
-    if(metf){
-      const stop=ira||voie==='IA1'||(g!=null&&g<30)||nocr||dialyse;
-      out.push(stop?box('warn','Metformine : arrêter',['Arrêt au moment de l\'injection ; DFG à 48 h ; reprise si fonction rénale stable.']):box('ok','Metformine : continuer',['DFG > 30, pas d\'IRA, voie IV ou IA 2e passage.']));
-    }
+    if(metf){const stop=ira||voie==='IA1'||(g!=null&&g<30)||nocr||dialyse;out.push(stop?box('warn','Metformine : arrêter',['Arrêt au moment de l\'injection ; DFG à 48 h ; reprise si fonction rénale stable.']):box('ok','Metformine : continuer',['DFG > 30, pas d\'IRA, voie IV ou IA 2e passage.']))}
     if(preg)out.push(box('warn','Grossesse',['Iodé seulement si indispensable ; TSH du nouveau-né la 1re semaine.']));
     if(lact)out.push(box('ok','Allaitement',['Continuer normalement.']));
-    if(pheo)out.push(box(voie==='IA1'||voie==='IA2'?'warn':'ok','Phéochromocytome',[voie==='IV'?'IV : pas de préparation.':'IA : blocage α et β per os sous le contrôle du médecin référent.']));
+    if(pheo)out.push(box(voie==='IV'?'ok':'warn','Phéochromocytome',[voie==='IV'?'IV : pas de préparation.':'IA : blocage α et β per os sous le contrôle du médecin référent.']));
     if(mg)out.push(box('warn','Myasthénie',['Aggravation possible dans les 24 h après iodé IV (< 5 %). Gadolinium sans risque.']));
   }else{
-    const P={dota:{n:'Gadotérate',c:0.5,cls:'low'},gadovist:{n:'Gadobutrol',c:1.0,cls:'low'},prohance:{n:'Gadotéridol',c:0.5,cls:'low'},lin:{n:'MultiHance / Primovist',cls:'mid'},high:{n:'Omniscan / Magnevist',cls:'high'}}[gado];
     const insuf=ira||dialyse||nocr||(g!=null&&g<60);
-    if(P.cls==='high')out.push(box('stop','Ne pas injecter ce produit','Risque de FNS le plus élevé : voie IV suspendue (EMA). Choisir un macrocyclique.'.split('|')));
-    if(P.cls==='mid')out.push(box('warn','Risque intermédiaire de FNS',['Réservé à l\'imagerie hépatobiliaire (EMA).']));
-    if((preg||lact)&&insuf)out.push(box('stop','Ne pas administrer de gadolinium',['Femme '+(preg?'enceinte':'allaitante')+' avec insuffisance rénale (ESUR, sans seuil chiffré).']));
-    if(P.cls==='low'){
-      const it=[];
-      if(low||ira||dialyse||nocr){
-        it.push('DFG < 30, IRA ou dialyse : bénéfice-risque standard (indication, bénéfice attendu, risque de FNS) ; ne jamais refuser un examen bien indiqué.');
-        it.push('Dose ≤ 0,1 mmol/kg, une seule dose pendant l\'examen.');
-        if(gado==='dota')it.push('Pas de nouvelle injection avant 7 jours (RCP du gadotérate).');
-        out.push(box('warn','Macrocyclique ('+P.n+') : possible avec précautions',it));
-      }else out.push(box('ok','Macrocyclique ('+P.n+') : pas de précaution rénale',['Dosage de la créatinine non obligatoire.']));
-      if(poids>0)out.push(box('ok','Dose',[`0,1 mmol/kg × ${fmt(poids)} kg = ${fmt(poids*0.1,1)} mmol → <b>${fmt(poids*0.1/P.c,1)} mL</b> (${fmt(P.c,1)} mmol/mL). Utiliser la plus petite dose diagnostique.`]));
-    }
-    if(dialyse){
-      const lin=P.cls!=='low';
-      const it=dial==='DP'?[lin?'Linéaire : peser le risque de FNS contre la pose d\'un cathéter d\'hémodialyse temporaire, avec le médecin référent.':'Macrocyclique : pas de dialyse immédiate.']:[lin?'Linéaire : dialyse immédiate, à répéter les 2 jours suivants.':'Macrocyclique : pas de dialyse immédiate.'];
-      out.push(box(lin?'warn':'ok','Dialyse et gadolinium',it));
+    let stopG=false;
+    if((preg||lact)&&insuf){stopG=true;out.push(box('stop','Ne pas administrer de gadolinium',['Femme '+(preg?'enceinte':'allaitante')+' avec insuffisance rénale (ESUR, sans seuil chiffré).']))}
+    if(hr!=='0')out.push(box(allergyCls,allergyTitle,allergyItems));
+    if(blocked)stopG=true;
+    const sev=low||ira||dialyse||nocr;
+    if(!stopG){
+      const macro=avail.filter(p=>p.k==='macro'),lin=avail.filter(p=>p.k==='lin');
+      if(hep){
+        if(lin.length)out.push(prodBox(lin,'Hépatospécifiques utilisables ici',poids,0,['Linéaires, risque intermédiaire de FNS : réservés à l\'imagerie hépatobiliaire (EMA). Dose : voir le RCP du produit.',sev?'DFG < 30, IRA ou dialyse : bénéfice-risque ; un macrocyclique sans phase hépatobiliaire est une alternative.':null,preg?'Grossesse : l\'ESUR ne prévoit qu\'un macrocyclique.':null]));
+        else out.push(box('warn','Aucun hépatospécifique en stock',['Cocher MultiHance ou Primovist s\'ils sont disponibles. Sinon, macrocyclique sans phase hépatobiliaire :']));
+      }
+      if(!hep||!lin.length){
+        out.push(prodBox(macro,sev?'Macrocycliques utilisables ici (seule classe en cas de DFG < 30, IRA ou dialyse)':preg?'Macrocycliques utilisables ici (seule classe en grossesse)':'Macrocycliques utilisables ici',poids,0.1,[]));
+        if(macro.length){
+          if(sev)out.push(box('warn','Précautions : DFG < 30, IRA ou dialyse',['Bénéfice-risque standard (indication, bénéfice attendu, risque de FNS) ; ne jamais refuser un examen bien indiqué.','Dose ≤ 0,1 mmol/kg, une seule dose pendant l\'examen.','Pas de nouvelle injection avant 7 jours (RCP du gadotérate ; ESUR : optimal 7 j, minimum 60 h).']));
+          else out.push(box('ok','Pas de précaution rénale',['Créatinine non obligatoire avec un macrocyclique.']));
+        }
+      }
+      if(dialyse){
+        const it=dial==='DP'?['Macrocyclique : pas de dialyse immédiate.',hep&&lin.length?'Linéaire : peser le risque de FNS contre la pose d\'un cathéter d\'hémodialyse temporaire, avec le médecin référent.':null]:['Macrocyclique : pas de dialyse immédiate.',hep&&lin.length?'Linéaire : dialyse immédiate, à répéter les 2 jours suivants.':null];
+        out.push(box(hep&&lin.length?'warn':'ok','Dialyse et gadolinium',it));
+      }
     }
     if(metf)out.push(box('ok','Metformine : continuer',['Aucune précaution avec le gadolinium.']));
-    if(preg&&!insuf)out.push(box('warn','Grossesse',['Seulement si indication très forte : la plus petite dose d\'un macrocyclique. Pas de test néonatal.']));
-    if(lact&&!insuf)out.push(box('ok','Allaitement',['Continuer normalement après un macrocyclique.']));
+    if(preg&&!insuf&&!stopG)out.push(box('warn','Grossesse',['Seulement si indication très forte : la plus petite dose d\'un macrocyclique. Pas de test néonatal.']));
+    if(lact&&!insuf&&!stopG)out.push(box('ok','Allaitement',['Continuer normalement après un macrocyclique.']));
     if(mg)out.push(box('ok','Myasthénie',['Gadolinium sans risque.']));
-    if(myel)out.push(box('ok','Myélome multiple',['Gadolinium : pas de restriction (ESUR, règle du service limitée à l\'iodé).']));
     if(pheo)out.push(box('ok','Phéochromocytome',['Gadolinium IV : pas de préparation.']));
+    if(myel)out.push(box('ok','Myélome multiple',['Gadolinium : pas de restriction (ESUR, règle du service limitée à l\'iodé).']));
   }
-  // délais
   const D={gt60:['12 h (min 4 h)','12 h (min 4 h)','6 h (min 2 h)'],'30':['48 h (min 16 h)','48 h (min 16 h)','48 h (min 16 h)'],lt30:['7 jours (min 60 h)','7 jours (min 60 h)','7 jours (min 60 h)'],d0:['≥ 3 séances de dialyse','≥ 3 séances de dialyse','non précisé']};
   if(cat){const d=D[cat];out.push(box('ok','Délais avant la prochaine injection',[I?'Autre iodé : '+d[0]:'Autre gadoliné : '+d[1],'IRM gadolinium → scanner iodé : '+d[2],'Même jour : IRM d\'abord (sauf uro-scanner). Urgence vitale : pas de délai.']))}
   if(age<18)out.push(box('warn','Enfant',['Vérifier dans le RCP que le produit est autorisé à cet âge ; dose selon le poids.']));
@@ -353,12 +435,16 @@ function render(){
   $('pill').textContent=(dialyse?'Dialyse':g!=null?'DFG '+fmt(g):'DFG ?')+worst+' — Résultat ↓';
   const r=$('resultat'),obs=window._io||(window._io=new IntersectionObserver(e=>{$('pill').style.visibility=e[0].isIntersecting?'hidden':'visible'}));obs.observe(r);
 }
-const ids=['age','cr','unit','poids','taille','nocr','voie','gado','dial','ira','rea','metf','preg','lact','thyr','pheo','mg','myel'];
-function save(){try{const o={s:state};for(const i of ids){const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.value}localStorage.setItem('esur-inj',JSON.stringify(o))}catch(e){}}
-function load(){try{const o=JSON.parse(localStorage.getItem('esur-inj')||'null');if(!o)return;Object.assign(state,o.s||{});for(const i of ids){const e=$(i);if(o[i]==null)continue;if(e.type==='checkbox')e.checked=o[i];else e.value=o[i]}for(const [id,k] of [['sexe','sexe'],['type','type']])for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.v===state[k]?'true':'false')}catch(e){}}
-$('f').addEventListener('input',()=>{save();render()});
+const ids=['age','cr','unit','poids','taille','nocr','voie','dial','ira','rea','metf','preg','lact','thyr','pheo','mg','myel','urg','hep','hr','cul'];
+function save(){try{const o={s:state,stock};for(const i of ids){const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.value}localStorage.setItem('esur-inj',JSON.stringify(o))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem('esur-inj')||'null');if(!o)return;Object.assign(state,o.s||{});if(o.stock)Object.assign(stock,o.stock);drawCul();for(const i of ids){const e=$(i);if(o[i]==null)continue;if(e.type==='checkbox')e.checked=o[i];else e.value=o[i]}for(const [id,k] of [['sexe','sexe'],['type','type']])for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.v===state[k]?'true':'false')}catch(e){}}
+$('f').addEventListener('input',e=>{const s=e.target.dataset&&e.target.dataset.s;if(s)stock[s]=e.target.checked;save();render()});
 $('f').addEventListener('submit',e=>e.preventDefault());
-load();render();
+drawCul();
+const APP_VERSION='1.3',APP_NOTE='Plus de produit unique : l\'app liste tous les produits utilisables en stock (réglage « Produits disponibles dans ce service »), avec volumes ; antécédent de réaction avec produit en cause ; IRM hépatique ; examen urgent.';
+try{const seen=localStorage.getItem('esur-inj-ver');if(seen&&seen!==APP_VERSION){$('updTxt').textContent='Avant : version '+seen+'. Nouveau : '+APP_NOTE+' Détails dans « Versions et sources ».';$('upd').classList.remove('hide')}localStorage.setItem('esur-inj-ver',APP_VERSION)}catch(e){}
+$('updOk').addEventListener('click',()=>$('upd').classList.add('hide'));
+load();drawStock();render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('injection-sw.js').catch(()=>{});
 }
 </script>
