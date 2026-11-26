@@ -63,6 +63,7 @@ td.n{white-space:nowrap}
 @media(min-width:900px){#pill{display:none}}
 #ver{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
 #upd{background:var(--okbg);border:1px solid var(--ok);border-radius:12px;padding:12px 14px;margin-top:12px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}#upd button{min-height:36px;border:0;border-radius:8px;background:var(--ok);color:var(--card);font-weight:600;padding:0 12px;cursor:pointer}
+.eqs{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px;color:var(--mute)}.eqs b{color:var(--ink);font-size:16px}
 .nav{display:flex;gap:8px;overflow-x:auto;padding:4px 0 2px}
 .nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
@@ -71,8 +72,8 @@ td.n{white-space:nowrap}
 <div class="band top">
   <h1>Injection de contraste — scanner et IRM</h1>
   <p>Recommandations ESUR (Contrast Media Safety Committee, Guidelines 2026) et RCP des produits. Aide à la décision : ne remplace pas le jugement du radiologue.</p>
-  <span id="ver">Version 1.3 · 26/11/2026</span>
-  <div id="upd" class="hide" role="status"><div><b>Mis à jour : version 1.3</b><div class="small" id="updTxt"></div></div><button type="button" id="updOk">OK</button></div>
+  <span id="ver">Version 1.4 · 26/11/2026</span>
+  <div id="upd" class="hide" role="status"><div><b>Mis à jour : version 1.4</b><div class="small" id="updTxt"></div></div><button type="button" id="updOk">OK</button></div>
 </div>
 
 <div class="band grid" style="padding-top:0">
@@ -89,6 +90,7 @@ td.n{white-space:nowrap}
     <div class="row">
       <div><label for="poids">Poids (kg)</label><input id="poids" type="number" inputmode="decimal" min="1" placeholder="pour doses et volumes"></div>
       <div id="tailleBox" class="hide"><label for="taille">Taille (cm)</label><input id="taille" type="number" inputmode="decimal" min="30" placeholder="Schwartz < 18 ans"></div>
+      <div><label for="labg">DFG du labo (optionnel)</label><input id="labg" type="number" inputmode="decimal" min="0" placeholder="mL/min/1,73 m²"></div>
     </div>
     <div class="checks" style="margin-bottom:14px"><label><input type="checkbox" id="nocr"> Créatinine indisponible (urgence)</label></div>
 
@@ -259,8 +261,8 @@ td.n{white-space:nowrap}
     <li>RCP Cyclolux (gadotérate), AEMPS : dose 0,1 mmol/kg, DFG &lt; 30 → dose ≤ 0,1 mmol/kg et pas de nouvelle injection avant 7 jours ; voie intrathécale interdite.</li>
     <li>ACR/NKF 2020 : classification des gadolinés en groupes (Dotarem, Clariscan, Gadavist, ProHance = groupe II).</li>
     <li>Liste des produits de contraste au Maroc : annuaire-gratuit.ma.</li></ul>
-    <h3>Historique des versions</h3><table class="stack"><thead><tr><th>Version</th><th>Date</th><th>Changement</th></tr></thead><tbody><tr><td class="n">1.3</td><td class="n">26/11/2026</td><td>Plus de produit unique : l'app liste tous les produits utilisables en stock (réglage « Produits disponibles dans ce service »), avec volumes ; antécédent de réaction avec produit en cause ; IRM hépatique ; examen urgent.</td></tr><tr><td class="n">1.2</td><td class="n">26/11/2026</td><td>Noms de fichiers uniques (installation sur téléphone corrigée), numéro de version affiché.</td></tr><tr><td class="n">1.1</td><td class="n">26/11/2026</td><td>Myélome multiple : pas d'injection iodée (règle du service*).</td></tr><tr><td class="n">1.0</td><td class="n">26/11/2026</td><td>Première version, ESUR Guidelines 2026.</td></tr></tbody></table>
-    <p class="small">DFG : CKD-EPI 2009 comme recommandé par l'ESUR (sans coefficient ethnique), Schwartz révisé avant 18 ans. Le DFG n'a pas de sens chez le dialysé.</p>
+    <h3>Historique des versions</h3><table class="stack"><thead><tr><th>Version</th><th>Date</th><th>Changement</th></tr></thead><tbody><tr><td class="n">1.4</td><td class="n">26/11/2026</td><td>DFG par 3 équations (CKD-EPI 2009 utilisée par l'ESUR, CKD-EPI 2021, EKFC) + DFG du laboratoire ; alerte « cas limite » quand elles tombent de part et d'autre d'un seuil.</td></tr><tr><td class="n">1.3</td><td class="n">26/11/2026</td><td>Plus de produit unique : l'app liste tous les produits utilisables en stock (réglage « Produits disponibles dans ce service »), avec volumes ; antécédent de réaction avec produit en cause ; IRM hépatique ; examen urgent.</td></tr><tr><td class="n">1.2</td><td class="n">26/11/2026</td><td>Noms de fichiers uniques (installation sur téléphone corrigée), numéro de version affiché.</td></tr><tr><td class="n">1.1</td><td class="n">26/11/2026</td><td>Myélome multiple : pas d'injection iodée (règle du service*).</td></tr><tr><td class="n">1.0</td><td class="n">26/11/2026</td><td>Première version, ESUR Guidelines 2026.</td></tr></tbody></table>
+    <p class="small">DFG : la conduite suit CKD-EPI 2009, l'équation recommandée par l'ESUR (sans coefficient ethnique), et Schwartz révisé avant 18 ans. Affichées en comparaison : CKD-EPI 2021 sans race (NKF/ASN, adultes) et EKFC 2021 (European Kidney Function Consortium, dès 2 ans), toutes deux acceptées par KDIGO 2024. Aucune n'a été développée sur une population marocaine. Le DFG n'a pas de sens chez le dialysé.</p>
   </div></details>
 </div>
 
@@ -300,6 +302,18 @@ function drawCul(){
   if(v)$('cul').value=v;
 }
 function toUmol(v,u){return u==='umol'?v:u==='mgL'?v*8.84:v*88.4}
+function ekfc(age,sexe,scr){
+  if(age<2)return null;
+  let Q;
+  if(age<=25)Q=Math.exp(sexe==='H'?3.200+0.259*age-0.543*Math.log(age)-0.00763*age*age+0.0000790*age**3:3.080+0.177*age-0.223*Math.log(age)-0.00596*age*age+0.0000686*age**3);
+  else Q=sexe==='H'?80:62;
+  const r=scr/Q;return 107.3*Math.pow(r,r<1?-0.322:-1.132)*(age>40?Math.pow(0.990,age-40):1);
+}
+function ckd21(age,sexe,scr){
+  if(age<18)return null;
+  const s=scr/88.4,k=sexe==='F'?0.7:0.9,a=sexe==='F'?-0.241:-0.302;
+  return 142*Math.pow(Math.min(s/k,1),a)*Math.pow(Math.max(s/k,1),-1.2)*Math.pow(0.9938,age)*(sexe==='F'?1.012:1);
+}
 function egfr(age,sexe,scr,taille){
   if(age<18){if(!taille)return null;return 36.5*taille/scr}
   if(sexe==='F')return 144*Math.pow(scr/62,scr<=62?-0.329:-1.209)*Math.pow(0.993,age);
@@ -325,16 +339,27 @@ function render(){
   $('culBox').classList.toggle('hide',hr==='0');
   const dialyse=dial!=='0';
   let g=null,scr=null;
-  if(!nocr&&!dialyse&&cr>0&&age>=0){scr=toUmol(cr,u);g=egfr(age,state.sexe,scr,taille)}
+  let alt=[];const labg=parseFloat($('labg').value);
+  if(!nocr&&!dialyse&&cr>0&&age>=0){scr=toUmol(cr,u);g=egfr(age,state.sexe,scr,taille);
+    if(age>=18)alt=[['CKD-EPI 2009 (ESUR)',g],['CKD-EPI 2021',ckd21(age,state.sexe,scr)],['EKFC',ekfc(age,state.sexe,scr)]];
+    else alt=[['Schwartz révisé (ESUR)',g],['EKFC',ekfc(age,state.sexe,scr)]];
+    if(labg>0)alt.push(['Laboratoire',labg]);
+    alt=alt.filter(x=>x[1]!=null&&isFinite(x[1]));}
   let h='';
   if(dialyse)h='<div class="gfr"><b>Dialyse</b></div><div class="small">DFG non pertinent chez le dialysé.</div>';
   else if(nocr)h='<div class="gfr"><b>DFG ?</b></div><div class="small">Créatinine indisponible : appliquer les seuils à risque (ESUR).</div>';
   else if(g==null)h='<div class="gfr"><b>—</b><span>'+(age<18?'taille requise (Schwartz)':'compléter âge et créatinine')+'</span></div>';
   else h=`<div class="gfr"><b>${fmt(g)}</b><span>mL/min/1,73 m² · ${age<18?'Schwartz révisé':'CKD-EPI 2009'}</span></div><span class="stage">Stade ${stage(g)}</span> <span class="small">Créatinine ${fmt(scr)} µmol/L = ${fmt(scr/8.84,1)} mg/L</span>`;
+  if(alt.length>1&&g!=null)h+='<div class="eqs">'+alt.map(([n,v])=>`<span><b>${fmt(v)}</b> ${n}</span>`).join('')+'</div><div class="small">Décision calculée sur '+(age<18?'Schwartz révisé':'CKD-EPI 2009')+', l\'équation de l\'ESUR.</div>';
   $('gfrOut').innerHTML=h;
   const out=[];
   const cat=dial==='HD0'?'d0':(dialyse||nocr||(g!=null&&g<30))?'lt30':g==null?null:g<=60?'30':'gt60';
   const low=g!=null&&g<30;
+  if(alt.length>1&&g!=null){
+    const vals=alt.map(x=>x[1]),mn=Math.min(...vals),mx=Math.max(...vals);
+    const th=[30,45,60].filter(t=>mn<t&&mx>=t);
+    if(th.length)out.push(box('warn','Cas limite : les équations ne sont pas d\'accord',['Seuil '+th.join(' et ')+' : '+alt.map(([n,v])=>n+' '+fmt(v)).join(' · ')+'.','La conduite ci-dessous suit CKD-EPI 2009 (ESUR). Décision clinique : contexte, créatinine antérieure, tendance.']));
+  }
 
   // ---- allergie : produits exclus de la famille de l'examen ----
   let blocked=false,excl=new Set(),allergyItems=[],allergyCls='warn',allergyTitle='';
@@ -435,13 +460,13 @@ function render(){
   $('pill').textContent=(dialyse?'Dialyse':g!=null?'DFG '+fmt(g):'DFG ?')+worst+' — Résultat ↓';
   const r=$('resultat'),obs=window._io||(window._io=new IntersectionObserver(e=>{$('pill').style.visibility=e[0].isIntersecting?'hidden':'visible'}));obs.observe(r);
 }
-const ids=['age','cr','unit','poids','taille','nocr','voie','dial','ira','rea','metf','preg','lact','thyr','pheo','mg','myel','urg','hep','hr','cul'];
+const ids=['age','cr','unit','poids','taille','labg','nocr','voie','dial','ira','rea','metf','preg','lact','thyr','pheo','mg','myel','urg','hep','hr','cul'];
 function save(){try{const o={s:state,stock};for(const i of ids){const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.value}localStorage.setItem('esur-inj',JSON.stringify(o))}catch(e){}}
 function load(){try{const o=JSON.parse(localStorage.getItem('esur-inj')||'null');if(!o)return;Object.assign(state,o.s||{});if(o.stock)Object.assign(stock,o.stock);drawCul();for(const i of ids){const e=$(i);if(o[i]==null)continue;if(e.type==='checkbox')e.checked=o[i];else e.value=o[i]}for(const [id,k] of [['sexe','sexe'],['type','type']])for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.v===state[k]?'true':'false')}catch(e){}}
 $('f').addEventListener('input',e=>{const s=e.target.dataset&&e.target.dataset.s;if(s)stock[s]=e.target.checked;save();render()});
 $('f').addEventListener('submit',e=>e.preventDefault());
 drawCul();
-const APP_VERSION='1.3',APP_NOTE='Plus de produit unique : l\'app liste tous les produits utilisables en stock (réglage « Produits disponibles dans ce service »), avec volumes ; antécédent de réaction avec produit en cause ; IRM hépatique ; examen urgent.';
+const APP_VERSION='1.4',APP_NOTE='DFG par 3 équations (CKD-EPI 2009 utilisée par l\'ESUR, CKD-EPI 2021, EKFC) + DFG du laboratoire ; alerte « cas limite » quand elles tombent de part et d\'autre d\'un seuil.';
 try{const seen=localStorage.getItem('esur-inj-ver');if(seen&&seen!==APP_VERSION){$('updTxt').textContent='Avant : version '+seen+'. Nouveau : '+APP_NOTE+' Détails dans « Versions et sources ».';$('upd').classList.remove('hide')}localStorage.setItem('esur-inj-ver',APP_VERSION)}catch(e){}
 $('updOk').addEventListener('click',()=>$('upd').classList.add('hide'));
 load();drawStock();render();
