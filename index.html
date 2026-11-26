@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Injection ESUR 2026</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="injection-manifest.webmanifest">
+<link rel="icon" href="injection-icon-192.png">
+<link rel="apple-touch-icon" href="injection-icon-180.png">
 <meta name="theme-color" content="#0e1318">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Injection">
@@ -359,7 +359,7 @@ function load(){try{const o=JSON.parse(localStorage.getItem('esur-inj')||'null')
 $('f').addEventListener('input',()=>{save();render()});
 $('f').addEventListener('submit',e=>e.preventDefault());
 load();render();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('injection-sw.js').catch(()=>{});
 }
 </script>
 </body>
