@@ -72,8 +72,8 @@ td.n{white-space:nowrap}
 <div class="band top">
   <h1>Injection de contraste — scanner et IRM</h1>
   <p>Recommandations ESUR (Contrast Media Safety Committee, Guidelines 2026) et RCP des produits. Aide à la décision : ne remplace pas le jugement du radiologue.</p>
-  <span id="ver">Version 1.4 · 26/11/2026</span>
-  <div id="upd" class="hide" role="status"><div><b>Mis à jour : version 1.4</b><div class="small" id="updTxt"></div></div><button type="button" id="updOk">OK</button></div>
+  <span id="ver">Version 1.5 · 27/11/2026</span>
+  <div id="upd" class="hide" role="status"><div><b>Mis à jour : version 1.5</b><div class="small" id="updTxt"></div></div><button type="button" id="updOk">OK</button></div>
 </div>
 
 <div class="band grid" style="padding-top:0">
@@ -261,7 +261,7 @@ td.n{white-space:nowrap}
     <li>RCP Cyclolux (gadotérate), AEMPS : dose 0,1 mmol/kg, DFG &lt; 30 → dose ≤ 0,1 mmol/kg et pas de nouvelle injection avant 7 jours ; voie intrathécale interdite.</li>
     <li>ACR/NKF 2020 : classification des gadolinés en groupes (Dotarem, Clariscan, Gadavist, ProHance = groupe II).</li>
     <li>Liste des produits de contraste au Maroc : annuaire-gratuit.ma.</li></ul>
-    <h3>Historique des versions</h3><table class="stack"><thead><tr><th>Version</th><th>Date</th><th>Changement</th></tr></thead><tbody><tr><td class="n">1.4</td><td class="n">26/11/2026</td><td>DFG par 3 équations (CKD-EPI 2009 utilisée par l'ESUR, CKD-EPI 2021, EKFC) + DFG du laboratoire ; alerte « cas limite » quand elles tombent de part et d'autre d'un seuil.</td></tr><tr><td class="n">1.3</td><td class="n">26/11/2026</td><td>Plus de produit unique : l'app liste tous les produits utilisables en stock (réglage « Produits disponibles dans ce service »), avec volumes ; antécédent de réaction avec produit en cause ; IRM hépatique ; examen urgent.</td></tr><tr><td class="n">1.2</td><td class="n">26/11/2026</td><td>Noms de fichiers uniques (installation sur téléphone corrigée), numéro de version affiché.</td></tr><tr><td class="n">1.1</td><td class="n">26/11/2026</td><td>Myélome multiple : pas d'injection iodée (règle du service*).</td></tr><tr><td class="n">1.0</td><td class="n">26/11/2026</td><td>Première version, ESUR Guidelines 2026.</td></tr></tbody></table>
+    <h3>Historique des versions</h3><table class="stack"><thead><tr><th>Version</th><th>Date</th><th>Changement</th></tr></thead><tbody><tr><td class="n">1.5</td><td class="n">27/11/2026</td><td>Fonctionne hors ligne : l'app s'ouvre depuis le téléphone même sans réseau ou sur un Wi-Fi d'hôpital qui bloque le site ; mise à jour en arrière-plan.</td></tr><tr><td class="n">1.4</td><td class="n">26/11/2026</td><td>DFG par 3 équations (CKD-EPI 2009 utilisée par l'ESUR, CKD-EPI 2021, EKFC) + DFG du laboratoire ; alerte « cas limite » quand elles tombent de part et d'autre d'un seuil.</td></tr><tr><td class="n">1.3</td><td class="n">26/11/2026</td><td>Plus de produit unique : l'app liste tous les produits utilisables en stock (réglage « Produits disponibles dans ce service »), avec volumes ; antécédent de réaction avec produit en cause ; IRM hépatique ; examen urgent.</td></tr><tr><td class="n">1.2</td><td class="n">26/11/2026</td><td>Noms de fichiers uniques (installation sur téléphone corrigée), numéro de version affiché.</td></tr><tr><td class="n">1.1</td><td class="n">26/11/2026</td><td>Myélome multiple : pas d'injection iodée (règle du service*).</td></tr><tr><td class="n">1.0</td><td class="n">26/11/2026</td><td>Première version, ESUR Guidelines 2026.</td></tr></tbody></table>
     <p class="small">DFG : la conduite suit CKD-EPI 2009, l'équation recommandée par l'ESUR (sans coefficient ethnique), et Schwartz révisé avant 18 ans. Affichées en comparaison : CKD-EPI 2021 sans race (NKF/ASN, adultes) et EKFC 2021 (European Kidney Function Consortium, dès 2 ans), toutes deux acceptées par KDIGO 2024. Aucune n'a été développée sur une population marocaine. Le DFG n'a pas de sens chez le dialysé.</p>
   </div></details>
 </div>
@@ -466,11 +466,12 @@ function load(){try{const o=JSON.parse(localStorage.getItem('esur-inj')||'null')
 $('f').addEventListener('input',e=>{const s=e.target.dataset&&e.target.dataset.s;if(s)stock[s]=e.target.checked;save();render()});
 $('f').addEventListener('submit',e=>e.preventDefault());
 drawCul();
-const APP_VERSION='1.4',APP_NOTE='DFG par 3 équations (CKD-EPI 2009 utilisée par l\'ESUR, CKD-EPI 2021, EKFC) + DFG du laboratoire ; alerte « cas limite » quand elles tombent de part et d\'autre d\'un seuil.';
+const APP_VERSION='1.5',APP_NOTE='Fonctionne hors ligne : l\'app s\'ouvre depuis le téléphone même sans réseau ou sur un Wi-Fi d\'hôpital qui bloque le site ; mise à jour en arrière-plan.';
 try{const seen=localStorage.getItem('esur-inj-ver');if(seen&&seen!==APP_VERSION){$('updTxt').textContent='Avant : version '+seen+'. Nouveau : '+APP_NOTE+' Détails dans « Versions et sources ».';$('upd').classList.remove('hide')}localStorage.setItem('esur-inj-ver',APP_VERSION)}catch(e){}
 $('updOk').addEventListener('click',()=>$('upd').classList.add('hide'));
 load();drawStock();render();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('injection-sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('injection-sw.js',{updateViaCache:'none'}).catch(()=>{});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
 </script>
 </body>
