@@ -1,7 +1,7 @@
-// Injection ESUR - service worker v1.6
+// Injection ESUR - service worker v1.7
 // Cache d'abord : l'app s'ouvre toujours depuis le téléphone, même sans réseau
 // ou sur un Wi-Fi d'hôpital qui bloque/redirige github.io. Mise à jour en arrière-plan.
-const V = 'injection-1.6';
+const V = 'injection-1.7';
 const FILES = ['./', 'index.html', 'injection-manifest.webmanifest',
   'injection-icon-192.png', 'injection-icon-512.png', 'injection-icon-180.png'];
 

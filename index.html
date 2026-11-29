@@ -72,8 +72,8 @@ td.n{white-space:nowrap}
 <div class="band top">
   <h1>Injection de contraste — scanner et IRM</h1>
   <p>Recommandations ESUR (Contrast Media Safety Committee, Guidelines 2026) et RCP des produits. Aide à la décision : ne remplace pas le jugement du radiologue.</p>
-  <span id="ver">Version 1.6 · 29/11/2026</span>
-  <div id="upd" class="hide" role="status"><div><b>Mis à jour : version 1.6</b><div class="small" id="updTxt"></div></div><button type="button" id="updOk">OK</button></div>
+  <span id="ver">Version 1.7 · 29/11/2026</span>
+  <div id="upd" class="hide" role="status"><div><b>Mis à jour : version 1.7</b><div class="small" id="updTxt"></div></div><button type="button" id="updOk">OK</button></div>
 </div>
 
 <div class="band grid" style="padding-top:0">
@@ -210,8 +210,8 @@ td.n{white-space:nowrap}
       <tr><td>Dialysé sans fonction résiduelle</td><td>≥ 3 séances de dialyse</td><td>≥ 3 séances de dialyse</td><td>—</td><td>—</td><td>—</td></tr>
     </tbody></table></div>
     <ul><li>Valeur optimale (élimination quasi complète), minimum entre parenthèses si l'indication est pressante.</li>
-    <li>Même jour : faire l'<b>IRM d'abord</b>, sauf si le scanner est un uro-scanner.</li>
-    <li>Urgence vitale : pas de délai.</li></ul>
+    <li>Même jour (seulement si DFG &gt; 60) : faire l'<b>IRM d'abord</b>, sauf si le scanner est un uro-scanner.</li>
+    <li>Urgence vitale : IRM gado → scanner iodé sans délai ; entre deux injections de la même famille, délai réduit.</li></ul>
   </div></details>
 
   <details id="grossesse"><summary>Grossesse, allaitement, enfant</summary><div class="body">
@@ -261,7 +261,7 @@ td.n{white-space:nowrap}
     <li>RCP Cyclolux (gadotérate), AEMPS : dose 0,1 mmol/kg, DFG &lt; 30 → dose ≤ 0,1 mmol/kg et pas de nouvelle injection avant 7 jours ; voie intrathécale interdite.</li>
     <li>ACR/NKF 2020 : classification des gadolinés en groupes (Dotarem, Clariscan, Gadavist, ProHance = groupe II).</li>
     <li>Liste des produits de contraste au Maroc : annuaire-gratuit.ma.</li></ul>
-    <h3>Historique des versions</h3><table class="stack"><thead><tr><th>Version</th><th>Date</th><th>Changement</th></tr></thead><tbody><tr><td class="n">1.6</td><td class="n">29/11/2026</td><td>DFG corrigé : CKD-EPI 2009 calculée avec les seuils exacts 0,7 / 0,9 mg/dL (affichait parfois 1 de trop) ; tous les DFG arrondis à l'entier (,5 ou plus → au-dessus) et la décision utilise la valeur affichée.</td></tr><tr><td class="n">1.5</td><td class="n">27/11/2026</td><td>Fonctionne hors ligne : l'app s'ouvre depuis le téléphone même sans réseau ou sur un Wi-Fi d'hôpital qui bloque le site ; mise à jour en arrière-plan.</td></tr><tr><td class="n">1.4</td><td class="n">26/11/2026</td><td>DFG par 3 équations (CKD-EPI 2009 utilisée par l'ESUR, CKD-EPI 2021, EKFC) + DFG du laboratoire ; alerte « cas limite » quand elles tombent de part et d'autre d'un seuil.</td></tr><tr><td class="n">1.3</td><td class="n">26/11/2026</td><td>Plus de produit unique : l'app liste tous les produits utilisables en stock (réglage « Produits disponibles dans ce service »), avec volumes ; antécédent de réaction avec produit en cause ; IRM hépatique ; examen urgent.</td></tr><tr><td class="n">1.2</td><td class="n">26/11/2026</td><td>Noms de fichiers uniques (installation sur téléphone corrigée), numéro de version affiché.</td></tr><tr><td class="n">1.1</td><td class="n">26/11/2026</td><td>Myélome multiple : pas d'injection iodée (règle du service*).</td></tr><tr><td class="n">1.0</td><td class="n">26/11/2026</td><td>Première version, ESUR Guidelines 2026.</td></tr></tbody></table>
+    <h3>Historique des versions</h3><table class="stack"><thead><tr><th>Version</th><th>Date</th><th>Changement</th></tr></thead><tbody><tr><td class="n">1.7</td><td class="n">29/11/2026</td><td>Délais : « même jour, IRM d'abord » seulement si DFG > 60 (sinon minimum 16 h ou 60 h entre les deux) ; urgence vitale : IRM puis scanner sans délai, délai réduit entre deux injections de la même famille. Metformine : plus de « continuer » tant que la créatinine n'est pas entrée.</td></tr><tr><td class="n">1.6</td><td class="n">29/11/2026</td><td>DFG corrigé : CKD-EPI 2009 calculée avec les seuils exacts 0,7 / 0,9 mg/dL (affichait parfois 1 de trop) ; tous les DFG arrondis à l'entier (,5 ou plus → au-dessus) et la décision utilise la valeur affichée.</td></tr><tr><td class="n">1.5</td><td class="n">27/11/2026</td><td>Fonctionne hors ligne : l'app s'ouvre depuis le téléphone même sans réseau ou sur un Wi-Fi d'hôpital qui bloque le site ; mise à jour en arrière-plan.</td></tr><tr><td class="n">1.4</td><td class="n">26/11/2026</td><td>DFG par 3 équations (CKD-EPI 2009 utilisée par l'ESUR, CKD-EPI 2021, EKFC) + DFG du laboratoire ; alerte « cas limite » quand elles tombent de part et d'autre d'un seuil.</td></tr><tr><td class="n">1.3</td><td class="n">26/11/2026</td><td>Plus de produit unique : l'app liste tous les produits utilisables en stock (réglage « Produits disponibles dans ce service »), avec volumes ; antécédent de réaction avec produit en cause ; IRM hépatique ; examen urgent.</td></tr><tr><td class="n">1.2</td><td class="n">26/11/2026</td><td>Noms de fichiers uniques (installation sur téléphone corrigée), numéro de version affiché.</td></tr><tr><td class="n">1.1</td><td class="n">26/11/2026</td><td>Myélome multiple : pas d'injection iodée (règle du service*).</td></tr><tr><td class="n">1.0</td><td class="n">26/11/2026</td><td>Première version, ESUR Guidelines 2026.</td></tr></tbody></table>
     <p class="small">DFG : la conduite suit CKD-EPI 2009, l'équation recommandée par l'ESUR (sans coefficient ethnique), et Schwartz révisé avant 18 ans. Affichées en comparaison : CKD-EPI 2021 sans race (NKF/ASN, adultes) et EKFC 2021 (European Kidney Function Consortium, dès 2 ans), toutes deux acceptées par KDIGO 2024. Aucune n'a été développée sur une population marocaine. Le DFG n'a pas de sens chez le dialysé.</p>
   </div></details>
 </div>
@@ -419,7 +419,8 @@ function render(){
         out.push(box('warn','Risque rénal ('+why.join(' ; ')+')',it));
       }else if(g!=null)out.push(box('ok','Pas de facteur de risque rénal ESUR',['Pas d\'hydratation préventive spécifique.',g<=60?'Injections multiples en 48–72 h = facteur de risque.':null]));
     }
-    if(metf){const stop=ira||voie==='IA1'||(g!=null&&g<30)||nocr||dialyse;out.push(stop?box('warn','Metformine : arrêter',['Arrêt au moment de l\'injection ; DFG à 48 h ; reprise si fonction rénale stable.']):box('ok','Metformine : continuer',['DFG > 30, pas d\'IRA, voie IV ou IA 2e passage.']))}
+    if(metf&&g==null&&!nocr&&!dialyse)out.push(box('warn','Metformine',['Entrer la créatinine pour décider (arrêt si DFG < 30, IRA ou IA 1er passage).']));
+    else if(metf){const stop=ira||voie==='IA1'||(g!=null&&g<30)||nocr||dialyse;out.push(stop?box('warn','Metformine : arrêter',['Arrêt au moment de l\'injection ; DFG à 48 h ; reprise si fonction rénale stable.']):box('ok','Metformine : continuer',['DFG > 30, pas d\'IRA, voie IV ou IA 2e passage.']))}
     if(preg)out.push(box('warn','Grossesse',['Iodé seulement si indispensable ; TSH du nouveau-né la 1re semaine.']));
     if(lact)out.push(box('ok','Allaitement',['Continuer normalement.']));
     if(pheo)out.push(box(voie==='IV'?'ok':'warn','Phéochromocytome',[voie==='IV'?'IV : pas de préparation.':'IA : blocage α et β per os sous le contrôle du médecin référent.']));
@@ -457,7 +458,7 @@ function render(){
     if(myel)out.push(box('ok','Myélome multiple',['Gadolinium : pas de restriction (ESUR, règle du service limitée à l\'iodé).']));
   }
   const D={gt60:['12 h (min 4 h)','12 h (min 4 h)','6 h (min 2 h)'],'30':['48 h (min 16 h)','48 h (min 16 h)','48 h (min 16 h)'],lt30:['7 jours (min 60 h)','7 jours (min 60 h)','7 jours (min 60 h)'],d0:['≥ 3 séances de dialyse','≥ 3 séances de dialyse','non précisé']};
-  if(cat){const d=D[cat];out.push(box('ok','Délais avant la prochaine injection',[I?'Autre iodé : '+d[0]:'Autre gadoliné : '+d[1],'IRM gadolinium → scanner iodé : '+d[2],'Même jour : IRM d\'abord (sauf uro-scanner). Urgence vitale : pas de délai.']))}
+  if(cat){const d=D[cat];out.push(box('ok','Délais avant la prochaine injection',[I?'Autre iodé : '+d[0]:'Autre gadoliné : '+d[1],'IRM gadolinium → scanner iodé : '+d[2],cat==='gt60'?'Même jour possible : IRM d\'abord (sauf uro-scanner).':'Programmé : pas l\'IRM et le scanner injectés le même jour (respecter le minimum).','Urgence vitale : IRM puis scanner sans délai ; entre deux injections de la même famille, délai réduit.']))}
   if(age<18)out.push(box('warn','Enfant',['Vérifier dans le RCP que le produit est autorisé à cet âge ; dose selon le poids.']));
   $('out').innerHTML=out.join('');
   const worst=out.some(x=>x.startsWith('<div class="v stop'))?' · interdit':out.some(x=>x.startsWith('<div class="v warn'))?' · précautions':'';
@@ -470,7 +471,7 @@ function load(){try{const o=JSON.parse(localStorage.getItem('esur-inj')||'null')
 $('f').addEventListener('input',e=>{const s=e.target.dataset&&e.target.dataset.s;if(s)stock[s]=e.target.checked;save();render()});
 $('f').addEventListener('submit',e=>e.preventDefault());
 drawCul();
-const APP_VERSION='1.6',APP_NOTE='DFG corrigé : CKD-EPI 2009 calculée avec les seuils exacts 0,7 / 0,9 mg/dL (affichait parfois 1 de trop) ; tous les DFG arrondis à l\'entier (,5 ou plus → au-dessus) et la décision utilise la valeur affichée.';
+const APP_VERSION='1.7',APP_NOTE='Délais : « même jour, IRM d\'abord » seulement si DFG > 60 (sinon minimum 16 h ou 60 h entre les deux) ; urgence vitale : IRM puis scanner sans délai, délai réduit entre deux injections de la même famille. Metformine : plus de « continuer » tant que la créatinine n\'est pas entrée.';
 try{const seen=localStorage.getItem('esur-inj-ver');if(seen&&seen!==APP_VERSION){$('updTxt').textContent='Avant : version '+seen+'. Nouveau : '+APP_NOTE+' Détails dans « Versions et sources ».';$('upd').classList.remove('hide')}localStorage.setItem('esur-inj-ver',APP_VERSION)}catch(e){}
 $('updOk').addEventListener('click',()=>$('upd').classList.add('hide'));
 load();drawStock();render();
